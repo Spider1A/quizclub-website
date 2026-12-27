@@ -2,6 +2,7 @@
 // alles staat hier, dan moet je niet zoeken
 import http from 'http';
 import fs from 'fs';
+import { escapeHtml, hasAdminAccess } from './lib/security.js';
 import { getTot, medaille, winnaar, gemiddelde, aantalGeslaagden } from './lib/calculations.js';
 
 const SITE_CODE = process.env.SITE_CODE;
@@ -29,8 +30,8 @@ function doStuff(a) {
   return tmp;
 }
 
-function leesArchief() {
-  let tekst = fs.readFileSync('uitslagen.csv', 'utf8');
+async function leesArchief() {
+  let tekst = await fs.promises.readFile('uitslagen.csv', 'utf8');
   let regels = tekst.split('\n');
   let res = [];
   for (let i = 1; i < regels.length; i++) {
@@ -41,8 +42,10 @@ function leesArchief() {
   return res;
 }
 
+const archief = await leesArchief();
+
 function kop(titel) {
-  return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + titel +
+  return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + escapeHtml(titel) +
     '</title><link rel="stylesheet" href="/style.css"></head><body>' +
     '<nav><a href="/">Laatste quizavond</a> <a href="/archief">Archief</a></nav>';
 }
@@ -52,8 +55,17 @@ function voet() {
 }
 
 const server = http.createServer(function (req, res) {
-  console.log(req.url);
-  let url = new URL(req.url, 'http://localhost');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'DENY');
+  let url;
+  try {
+    url = new URL(req.url, 'http://localhost');
+  } catch {
+    res.writeHead(400);
+    res.end('ongeldige aanvraag');
+    return;
+  }
 
   if (url.pathname == '/') {
     let html = kop('Quizavond december');
@@ -65,8 +77,8 @@ const server = http.createServer(function (req, res) {
       let r2 = p.r2 ?? 0;
       let t = getTot(p);
       let kleur = t >= 20 ? 'groen' : 'rood';
-      html += '<tr class="' + kleur + '"><td>' + p.naam + '</td><td>' + r1 + '</td><td>' + r2 +
-        '</td><td>' + t + '</td><td>' + medaille(t) + '</td></tr>';
+      html += '<tr class="' + kleur + '"><td>' + escapeHtml(p.naam) + '</td><td>' + escapeHtml(r1) + '</td><td>' + escapeHtml(r2) +
+        '</td><td>' + escapeHtml(t) + '</td><td>' + escapeHtml(medaille(t)) + '</td></tr>';
     }
     html += '</tbody></table>';
     html += '<div class="quiz-controls" aria-label="Spelers filteren en sorteren">';
@@ -79,7 +91,7 @@ const server = http.createServer(function (req, res) {
     html += '</div>';
     html += '<script src="/quiz-controls.js" defer></script>';
     let w = winnaar(data);
-    html += '<p class="winnaar">Winnaar: ' + w.naam + ' (' + getTot(w) + ')</p>';
+    html += '<p class="winnaar">Winnaar: ' + escapeHtml(w.naam) + ' (' + escapeHtml(getTot(w)) + ')</p>';
     html += '<p>Geslaagd: ' + aantalGeslaagden(data) + ' van ' + data.length + '</p>';
     html += '<p>Gemiddelde: ' + gemiddelde(data) + '</p>';
     // confetti voor de winnaar!!
@@ -88,43 +100,51 @@ const server = http.createServer(function (req, res) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   } else if (url.pathname == '/archief') {
-    let arch = leesArchief();
-    let spelers = {};
+    let arch = archief;
+    let spelers = new Map();
     for (let i = 0; i < arch.length; i++) {
       let r = arch[i];
-      if (!spelers[r.naam]) spelers[r.naam] = { avonden: 0, goud: 0 };
-      spelers[r.naam].avonden++;
-      if (medaille(r.r1 + r.r2) == 'goud') spelers[r.naam].goud++;
+      if (!spelers.has(r.naam)) spelers.set(r.naam, { avonden: 0, goud: 0 });
+      spelers.get(r.naam).avonden++;
+      if (medaille(r.r1 + r.r2) == 'goud') spelers.get(r.naam).goud++;
     }
-    let namen = Object.keys(spelers).sort();
+    let namen = [...spelers.keys()].sort();
     let html = kop('Archief');
     html += '<h1>Archief sinds 2017</h1><table><tr><th>Speler</th><th>Quizavonden</th><th>Goud</th></tr>';
     for (let i = 0; i < namen.length; i++) {
       let n = namen[i];
-      html += '<tr><td><a href="/speler?naam=' + n + '">' + n + '</a></td><td>' + spelers[n].avonden +
-        '</td><td>' + spelers[n].goud + '</td></tr>';
+      html += '<tr><td><a href="/speler?naam=' + escapeHtml(encodeURIComponent(n)) + '">' + escapeHtml(n) + '</a></td><td>' + spelers.get(n).avonden +
+        '</td><td>' + spelers.get(n).goud + '</td></tr>';
     }
     html += '</table>' + voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   } else if (url.pathname == '/speler') {
     let naam = url.searchParams.get('naam');
-    let arch = leesArchief();
+    let arch = archief;
     let html = kop('Speler');
-    html += '<h1>Resultaten van ' + naam + '</h1><table><tr><th>Datum</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th></tr>';
+    html += '<h1>Resultaten van ' + escapeHtml(naam) + '</h1><table><tr><th>Datum</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th></tr>';
     for (let i = 0; i < arch.length; i++) {
       if (arch[i].naam == naam) {
         let t = arch[i].r1 + arch[i].r2;
-        html += '<tr><td>' + arch[i].datum + '</td><td>' + arch[i].r1 + '</td><td>' + arch[i].r2 + '</td><td>' + t + '</td></tr>';
+        html += '<tr><td>' + escapeHtml(arch[i].datum) + '</td><td>' + escapeHtml(arch[i].r1) + '</td><td>' + escapeHtml(arch[i].r2) + '</td><td>' + escapeHtml(t) + '</td></tr>';
       }
     }
     html += '</table>' + voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   } else if (url.pathname == '/admin/publiceer') {
-    console.log('publiceren met code ' + SITE_CODE);
+    res.setHeader('Cache-Control', 'no-store');
+    if (!hasAdminAccess(req.headers.authorization, SITE_CODE)) {
+      res.writeHead(401, {
+        'WWW-Authenticate': 'Basic realm="Quizclub admin", charset="UTF-8"',
+        'Content-Type': 'text/plain; charset=utf-8',
+      });
+      res.end('Toegang geweigerd. Meld je aan met de juiste sitecode.');
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(kop('Publiceren') + '<p>Uitslag verstuurd naar de website van de club.</p>' + voet());
+    res.end(kop('Publiceren') + '<p>Toegang toegestaan. Deze demo verstuurt nog geen uitslag naar een externe website.</p>' + voet());
   } else if (url.pathname == '/lib/confetti.js') {
     res.writeHead(200, { 'Content-Type': 'text/javascript' });
     res.end(fs.readFileSync('lib/confetti.js'));
@@ -140,5 +160,6 @@ const server = http.createServer(function (req, res) {
   }
 });
 
-server.listen(3000);
-console.log('server draait, code ' + SITE_CODE);
+server.listen(Number(process.env.PORT ?? 3000), '127.0.0.1', () => {
+  console.log('server draait op poort ' + server.address().port);
+});

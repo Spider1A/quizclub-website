@@ -31,6 +31,10 @@ node --env-file=.env app.js
 
 Open vervolgens <http://localhost:3000>. De huidige server luistert op poort 3000. Als `SITE_CODE` ontbreekt, stopt `app.js` bij het opstarten.
 
+De server luistert alleen op `127.0.0.1`. Met `PORT` kun je een andere poort instellen. `.env` wordt door Git genegeerd. Kies een nieuwe code als de oude code eerder gedeeld of vastgelegd is; verwijderen uit een bestand verwijdert die niet uit de Git-geschiedenis.
+
+Het archief wordt eenmalig bij het starten ingelezen. Herstart de server na wijzigingen aan `uitslagen.csv`.
+
 Gebruik een Node.js-versie die de optie `--env-file` ondersteunt. De projectbestanden vermelden geen minimale Node.js-versie.
 
 `npm start` is op dit moment geen werkende startmethode: `package.json` verwijst naar `start.js`, maar dat bestand staat niet in de projectmap. De server- en testcode gebruiken Node.js-modules; de enige dependency in `package.json`, `left-pad`, wordt in de huidige code niet geïmporteerd.
@@ -42,6 +46,8 @@ Voer vanuit de projectmap uit:
 ```sh
 node tests/test.js
 ```
+
+Voer de beveiligingscontroles uit met `node tests/security.test.js`. Die starten een lokale testserver met tijdelijke gegevens en een willekeurige testcode. Ze controleren de adminaanmelding, veilige HTML-uitvoer, archiefnamen, bestaande pagina's en het ontbreken van codes in logs.
 
 De testfile gebruikt Node.js’ ingebouwde `assert`-module en test de berekeningen in `lib/calculations.js`. De tests controleren totalen, een gemiste ronde, de grens voor slagen, medaillegrenzen, gemiddelde en winnaar. Ze controleren ook dat de huidige scores 7 geslaagden uit 10 spelers en een gemiddelde van 24,9 opleveren. Bij een fout eindigt het commando met een foutstatus.
 
@@ -60,7 +66,7 @@ De testfile gebruikt Node.js’ ingebouwde `assert`-module en test de berekening
 - `/` toont de scores van de huidige quizavond, de winnaar, het aantal geslaagden en het gemiddelde.
 - `/archief` toont spelers, quizavonden en gouden medailles uit `uitslagen.csv`.
 - `/speler?naam=...` toont de archiefresultaten voor de opgegeven naam.
-- `/admin/publiceer` toont een bevestigingsbericht en logt de `SITE_CODE`. De huidige code verstuurt geen uitslag naar een externe website.
+- `/admin/publiceer` vraagt via de browser om gebruikersnaam `admin` en als wachtwoord de lokale `SITE_CODE`. Een ontbrekende of onjuiste code geeft HTTP 401. Zet de code nooit in een URL. De code wordt niet gelogd of in de pagina opgenomen. De demo verstuurt geen uitslag naar een externe website. Bij externe hosting is HTTPS verplicht voor deze HTTP Basic-aanmelding; de lokale server biedt zelf geen TLS.
 
 ## Licentievermeldingen
 

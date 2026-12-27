@@ -11,7 +11,6 @@ De namen en scores in dit project zijn verzonnen.
 - `scores.json` bevat de scores van de huidige quizavond.
 - `uitslagen.csv` bevat de gegevens voor het archief.
 - `public/style.css` bevat de gewone vormgeving. `extra/thema-winter/` bevat een los thema dat niet door de huidige server is aangesloten.
-- `lib/confetti.js` wordt op de homepage geladen en zorgt voor confetti in de browser.
 - `tests/test.js` bevat automatische tests voor de berekeningen.
 - `old_app.js` is een oudere, aparte serverversie; de huidige startinstructie gebruikt `app.js`.
 
@@ -26,7 +25,7 @@ Copy-Item .env.example .env
 Start daarna vanuit de projectmap:
 
 ```sh
-node --env-file=.env app.js
+npm start
 ```
 
 Open vervolgens <http://localhost:3000>. De huidige server luistert op poort 3000. Als `SITE_CODE` ontbreekt, stopt `app.js` bij het opstarten.
@@ -35,9 +34,7 @@ De server luistert alleen op `127.0.0.1`. Met `PORT` kun je een andere poort ins
 
 Het archief wordt eenmalig bij het starten ingelezen. Herstart de server na wijzigingen aan `uitslagen.csv`.
 
-Gebruik een Node.js-versie die de optie `--env-file` ondersteunt. De projectbestanden vermelden geen minimale Node.js-versie.
-
-`npm start` is op dit moment geen werkende startmethode: `package.json` verwijst naar `start.js`, maar dat bestand staat niet in de projectmap. De server- en testcode gebruiken Node.js-modules; de enige dependency in `package.json`, `left-pad`, wordt in de huidige code niet geïmporteerd.
+Gebruik Node.js 20.6 of hoger. Met `npm start` voer je `node --env-file=.env app.js` uit. Je hoeft geen extra packages te installeren.
 
 ## Tests uitvoeren
 
@@ -70,7 +67,7 @@ De testfile gebruikt Node.js’ ingebouwde `assert`-module en test de berekening
 
 ## Licentievermeldingen
 
-De root-`LICENSE` vermeldt MIT. De kop van `lib/confetti.js` vermeldt AGPL-3.0 of later, terwijl de paginavoet “alle rechten voorbehouden” zegt. Deze verschillende licentievermeldingen moeten nog nagekeken en met elkaar in overeenstemming gebracht worden.
+De website gebruikt de MIT-licentie. Zie `LICENSE` voor de voorwaarden.
 
 ## Oefeningen en bijdragen
 

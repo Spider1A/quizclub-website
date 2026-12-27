@@ -87,7 +87,7 @@ try {
     assert.match(html, /id="medal-filter"/);
     assert.match(html, /id="player-search"/);
     assert.match(html, /id="sort-total"/);
-    for (const path of ['/style.css', '/quiz-controls.js', '/lib/confetti.js']) {
+    for (const path of ['/style.css', '/quiz-controls.js']) {
       const response = await request(path);
       assert.equal(response.status, 200);
       assert.equal(response.headers.get('x-content-type-options'), 'nosniff');

@@ -6,3 +6,48 @@ th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
 .rood { background: #fbe0e0; }
 .winnaar { font-weight: bold; font-size: 20px; }
 footer { margin-top: 40px; color: #888; font-size: 12px; }
+.quiz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 0 0 20px;
+  color: #000;
+  font: 14px Verdana, sans-serif;
+}
+.quiz-control {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #000;
+  font: inherit;
+}
+.quiz-filter { position: relative; }
+.quiz-filter select,
+.quiz-control input,
+.quiz-controls button {
+  box-sizing: border-box;
+  min-height: 36px;
+  border: 1px solid #888;
+  border-radius: 3px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+}
+.quiz-filter select {
+  min-width: 230px;
+  padding: 7px 32px 7px 9px;
+  appearance: none;
+}
+.filter-arrow {
+  position: absolute;
+  right: 11px;
+  bottom: 10px;
+  color: #000;
+  pointer-events: none;
+}
+.quiz-control input { min-width: 190px; padding: 7px 9px; }
+.quiz-controls button { padding: 7px 12px; cursor: pointer; }
+.quiz-controls button:hover { background: #f0f0f0; }
+.player-count { padding-bottom: 9px; }
+.no-player-results td { background: #fff; color: #555; font-style: italic; }

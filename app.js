@@ -58,7 +58,7 @@ const server = http.createServer(function (req, res) {
   if (url.pathname == '/') {
     let html = kop('Quizavond december');
     html += '<h1>Quizavond december</h1>';
-    html += '<table><tr><th>Naam</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th><th>Medaille</th></tr>';
+    html += '<table id="latest-scores-table"><thead><tr><th>Naam</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th><th>Medaille</th></tr></thead><tbody>';
     for (let i = 0; i < data.length; i++) {
       let p = data[i];
       let r1 = p.r1 ?? 0;
@@ -68,7 +68,16 @@ const server = http.createServer(function (req, res) {
       html += '<tr class="' + kleur + '"><td>' + p.naam + '</td><td>' + r1 + '</td><td>' + r2 +
         '</td><td>' + t + '</td><td>' + medaille(t) + '</td></tr>';
     }
-    html += '</table>';
+    html += '</tbody></table>';
+    html += '<div class="quiz-controls" aria-label="Spelers filteren en sorteren">';
+    html += '<label class="quiz-control quiz-filter">Filter op medaille';
+    html += '<select id="medal-filter"><option value="all">Alle spelers</option><option value="medal">Alleen spelers met een medaille</option></select>';
+    html += '<span class="filter-arrow" aria-hidden="true">▼</span></label>';
+    html += '<label class="quiz-control">Zoek op naam<input id="player-search" type="search" placeholder="Speler zoeken"></label>';
+    html += '<button id="sort-total" type="button">Sorteer totaal: laag naar hoog</button>';
+    html += '<span id="player-count" class="player-count" aria-live="polite"></span>';
+    html += '</div>';
+    html += '<script src="/quiz-controls.js" defer></script>';
     let w = winnaar(data);
     html += '<p class="winnaar">Winnaar: ' + w.naam + ' (' + getTot(w) + ')</p>';
     html += '<p>Geslaagd: ' + aantalGeslaagden(data) + ' van ' + data.length + '</p>';
@@ -122,6 +131,9 @@ const server = http.createServer(function (req, res) {
   } else if (url.pathname == '/style.css') {
     res.writeHead(200, { 'Content-Type': 'text/css' });
     res.end(fs.readFileSync('public/style.css'));
+  } else if (url.pathname == '/quiz-controls.js') {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+    res.end(fs.readFileSync('public/quiz-controls.js'));
   } else {
     res.writeHead(404);
     res.end('niet gevonden');

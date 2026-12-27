@@ -1,60 +1,73 @@
-# Quizclub-website: een oefenproject
+# Quizclub-website
 
-> **Dit project is bewust slecht gemaakt.** Het is een oefening voor het opleidingsonderdeel *AI in Programming* aan de Erasmushogeschool Brussel. Gebruik het niet als voorbeeld van goede code.
+Dit is een oefenproject voor het opleidingsonderdeel *AI in Programming* aan de Erasmushogeschool Brussel. De repository is bedoeld om een bestaand project te onderzoeken en stap voor stap te verbeteren. Volg voor de oefeningen de pagina “Oefeningen module 8” op Canvas.
 
-## Waarvoor dient deze repository?
+De namen en scores in dit project zijn verzonnen.
 
-Wie programmeert, begint zelden met een lege map. Meestal neem je een project over van iemand anders: met fouten, zonder tests, met uitleg die niet meer klopt. In deze oefening leer je zo'n project overnemen, en het klaarmaken voor een collega en voor een agent.
+## Projectopbouw
 
-Daarom ontbreekt er veel, en staat er veel fout. Dat is de bedoeling. Er zijn geen tests. Alle code staat in één bestand. Er zitten fouten in de berekeningen en in de veiligheid. De uitleg van de vorige beheerder klopt niet meer. Wat er precies mis is, zoek je zelf: dat is de oefening.
+- `app.js` start de HTTP-server, maakt de pagina’s en serveert CSS en JavaScript-bestanden.
+- `lib/calculations.js` bevat de berekeningen voor totalen, slagen, medailles, winnaar en gemiddelde.
+- `scores.json` bevat de scores van de huidige quizavond.
+- `uitslagen.csv` bevat de gegevens voor het archief.
+- `public/style.css` bevat de gewone vormgeving. `extra/thema-winter/` bevat een los thema dat niet door de huidige server is aangesloten.
+- `lib/confetti.js` wordt op de homepage geladen en zorgt voor confetti in de browser.
+- `tests/test.js` bevat automatische tests voor de berekeningen.
+- `old_app.js` is een oudere, aparte serverversie; de huidige startinstructie gebruikt `app.js`.
 
-Alle namen, scores en codes in dit project zijn verzonnen.
+## Server starten
 
-## Hoe gebruik je deze repository?
+De server verwacht een niet-lege `SITE_CODE`-waarde in `.env`. Maak het bestand vanuit `.env.example` en vul lokaal de waarde in:
 
-1. Maak een **fork** naar je eigen GitHub-account.
-2. Werk in je fork, en volg de oefeningen van module 8 op Canvas.
-3. Lever de URL van je fork in.
-
-Stuur geen pull requests naar deze repository. Je werk blijft in je eigen fork.
-
----
-
-# Website van de quizclub
-
-*Hieronder staat de README van de vorige beheerder. Ze is niet meer helemaal juist.*
-
-website voor de quizclub. toont de scores van de laatste quizavond en het archief van alle avonden.
-
-## starten
-
-```
-npm install
-cp .env.example .env
+```powershell
+Copy-Item .env.example .env
 ```
 
-zet daarna de code van de club in .env, achter SITE_CODE= (de code staat in NOTES.txt). start dan de server:
+Start daarna vanuit de projectmap:
 
-```
+```sh
 node --env-file=.env app.js
 ```
 
-ga dan naar http://localhost:8080
+Open vervolgens <http://localhost:3000>. De huidige server luistert op poort 3000. Als `SITE_CODE` ontbreekt, stopt `app.js` bij het opstarten.
 
-## regels van de quiz
+Gebruik een Node.js-versie die de optie `--env-file` ondersteunt. De projectbestanden vermelden geen minimale Node.js-versie.
 
-- 2 rondes, elke ronde 0 tot en met 20 punten
-- totaal = ronde 1 + ronde 2
-- geslaagd met een totaal van minstens 20
-- gemiddelde = alle totalen samen, gedeeld door het aantal spelers
-- een gemiste ronde telt als 0
-- medailles: goud vanaf 35, zilver vanaf 30, brons vanaf 25
-- winnaar = hoogste totaal. bij een gelijk totaal wint de hoogste score in ronde 2. is dat ook gelijk, dan de eerste in de lijst
+`npm start` is op dit moment geen werkende startmethode: `package.json` verwijst naar `start.js`, maar dat bestand staat niet in de projectmap. De server- en testcode gebruiken Node.js-modules; de enige dependency in `package.json`, `left-pad`, wordt in de huidige code niet geïmporteerd.
 
-## publiceren
+## Tests uitvoeren
 
-ga naar /admin/publiceer, dan gaat de uitslag naar de website van de club. de code staat in .env.
+Voer vanuit de projectmap uit:
 
-## todo
+```sh
+node tests/test.js
+```
 
-zie NOTES.txt
+De testfile gebruikt Node.js’ ingebouwde `assert`-module en test de berekeningen in `lib/calculations.js`. De tests controleren totalen, een gemiste ronde, de grens voor slagen, medaillegrenzen, gemiddelde en winnaar. Ze controleren ook dat de huidige scores 7 geslaagden uit 10 spelers en een gemiddelde van 24,9 opleveren. Bij een fout eindigt het commando met een foutstatus.
+
+## Regels van de quiz
+
+- Er zijn 2 rondes; elke ronde telt van 0 tot en met 20 punten.
+- Totaal = ronde 1 + ronde 2.
+- Geslaagd met een totaal van minstens 20.
+- Gemiddelde = som van alle totalen gedeeld door het aantal spelers.
+- Een gemiste ronde telt als 0.
+- Medailles: goud vanaf 35, zilver vanaf 30, brons vanaf 25.
+- Winnaar = hoogste totaal. Bij gelijk totaal wint de hoogste score in ronde 2; als die ook gelijk is, wint de eerste speler in de lijst.
+
+## Pagina’s
+
+- `/` toont de scores van de huidige quizavond, de winnaar, het aantal geslaagden en het gemiddelde.
+- `/archief` toont spelers, quizavonden en gouden medailles uit `uitslagen.csv`.
+- `/speler?naam=...` toont de archiefresultaten voor de opgegeven naam.
+- `/admin/publiceer` toont een bevestigingsbericht en logt de `SITE_CODE`. De huidige code verstuurt geen uitslag naar een externe website.
+
+## Licentievermeldingen
+
+De root-`LICENSE` vermeldt MIT. De kop van `lib/confetti.js` vermeldt AGPL-3.0 of later, terwijl de paginavoet “alle rechten voorbehouden” zegt. Deze verschillende licentievermeldingen moeten nog nagekeken en met elkaar in overeenstemming gebracht worden.
+
+## Oefeningen en bijdragen
+
+Maak een fork naar je eigen GitHub-account en werk daarin volgens de module-8-oefeningen op Canvas. Stuur geen pull requests naar deze repository; lever de URL van je eigen fork in.
+
+Zie `NOTES.txt` voor losse projectnotities.

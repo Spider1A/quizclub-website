@@ -10,7 +10,7 @@ De namen en scores in dit project zijn verzonnen.
 - `lib/calculations.js` bevat de berekeningen voor totalen, slagen, medailles, winnaar en gemiddelde.
 - `scores.json` bevat de scores van de huidige quizavond.
 - `uitslagen.csv` bevat de gegevens voor het archief.
-- `public/style.css` bevat de gewone vormgeving. `extra/thema-winter/` bevat een los thema dat niet door de huidige server is aangesloten.
+- `public/style.css` bevat de gewone vormgeving. `extra/thema-winter/` bevat het originele winterthema. De server laadt de aangepaste versie uit `public/winter.css` na `style.css`.
 - `tests/test.js` bevat automatische tests voor de berekeningen.
 - `old_app.js` is een oudere, aparte serverversie; de huidige startinstructie gebruikt `app.js`.
 
